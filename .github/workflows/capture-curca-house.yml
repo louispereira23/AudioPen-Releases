@@ -1,0 +1,30 @@
+name: Capture Curca House Model
+on:
+  push:
+    paths:
+      - '.github/workflows/capture-curca-house.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and unpack current model
+        run: |
+          set -euo pipefail
+          mkdir -p curca-house
+          : > /tmp/model.b64
+          for i in 0 1 2 3 4 5; do
+            curl -fsSL "https://curca-house-3d.vercel.app/model.$i" >> /tmp/model.b64
+          done
+          base64 --decode /tmp/model.b64 | gzip --decompress > curca-house/index.html
+          test -s curca-house/index.html
+      - name: Commit captured model
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add curca-house/index.html
+          git commit -m "Capture Curca House model for mobile-safe hosting" || exit 0
+          git push
